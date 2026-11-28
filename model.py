@@ -168,8 +168,33 @@ def make_blob_dataset(n: int = 128, size: int = 8, seed: int = 0):
                     a[p,0,i,j]=0
     return a
 
-# Step 13 - ddpm_train_step (not yet solved)
-# TODO: implement
+# Step 13 - ddpm_train_step
+import torch
+import torch.nn.functional as F
+
+def ddpm_train_step(params: dict, x0, schedule: dict, lr: float = 1e-2, seed: int = 0) -> tuple[dict, float]:
+    # TODO: sample t,noise -> loss -> SGD on params
+    
+    B,_,_,_=x0.shape
+    torch.manual_seed(seed)
+    
+    T=schedule['T']
+    
+    t=torch.randint(low=0,high=T-1,size=(B,))
+    alphas_cumprod=schedule['alphas_cumprod']
+    noise=torch.randn_like(x0)
+    loss=diffusion_training_loss(lambda x,t: tiny_unet_forward(x,t,params),x0,t,noise,alphas_cumprod)
+    loss.backward()
+    
+    for k in params.keys():
+      if params[k].grad is not None:
+        with torch.no_grad():
+          params[k]=(params[k]-lr*params[k].grad)
+        params[k].requires_grad_(True)
+      else:
+        
+          params[k]=params[k].clone()
+    return (params,loss.item())
 
 # Step 14 - train_ddpm (not yet solved)
 # TODO: implement
