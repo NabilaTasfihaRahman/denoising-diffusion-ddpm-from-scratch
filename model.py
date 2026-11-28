@@ -272,8 +272,22 @@ def ddpm_sample_loop(params: dict, schedule: dict, shape: tuple, seed: int = 0):
         x_t=x_hat
     return x_hat
 
-# Step 19 - sample_quality_mse (not yet solved)
-# TODO: implement
+# Step 19 - sample_quality_mse
+import torch
+import torch.nn.functional as F
+
+def sample_quality_mse(samples, dataset) -> float:
+    # TODO: mean over samples of min MSE to any dataset image
+    MSE=[]
+    for i in range(len(samples)):
+        flattened_sample=torch.nn.Flatten(start_dim=1,end_dim=-1)(samples[i])
+        mse=[]
+        for j in range(len(dataset)):
+            flattened_data=torch.nn.Flatten(start_dim=1,end_dim=-1)(dataset[j])
+            loss=F.mse_loss(flattened_sample,flattened_data,reduction='mean')
+            mse.append(loss.item())
+        MSE.append(min(mse))
+    return sum(MSE)/len(MSE)
 
 # Step 20 - ddpm_experiment (not yet solved)
 # TODO: implement
