@@ -180,7 +180,7 @@ def ddpm_train_step(params: dict, x0, schedule: dict, lr: float = 1e-2, seed: in
     
     T=schedule['T']
     
-    t=torch.randint(low=0,high=T-1,size=(B,))
+    t=torch.randint(low=0,high=T,size=(B,))
     alphas_cumprod=schedule['alphas_cumprod']
     noise=torch.randn_like(x0)
     loss=diffusion_training_loss(lambda x,t: tiny_unet_forward(x,t,params),x0,t,noise,alphas_cumprod)
@@ -196,8 +196,18 @@ def ddpm_train_step(params: dict, x0, schedule: dict, lr: float = 1e-2, seed: in
           params[k]=params[k].clone()
     return (params,loss.item())
 
-# Step 14 - train_ddpm (not yet solved)
-# TODO: implement
+# Step 14 - train_ddpm
+import torch
+import torch.nn.functional as F
+H=[]
+def train_ddpm(dataset, params: dict, schedule: dict, num_steps: int = 50, batch_size: int = 16, lr: float = 1e-2, seed: int = 0) -> tuple[dict, list]:
+    # TODO: minibatch SGD training loop
+    for i in range(num_steps):
+        seed=seed+i
+        index=torch.randint(low=seed,high=seed+batch_size,size=(batch_size,))
+        params,history=ddpm_train_step(params, dataset[index], schedule, lr, seed)
+        H.append(history)
+    return (params,H)
 
 # Step 15 - predict_x0_from_eps
 import torch
