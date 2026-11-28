@@ -199,12 +199,14 @@ def ddpm_train_step(params: dict, x0, schedule: dict, lr: float = 1e-2, seed: in
 # Step 14 - train_ddpm
 import torch
 import torch.nn.functional as F
-H=[]
+
 def train_ddpm(dataset, params: dict, schedule: dict, num_steps: int = 50, batch_size: int = 16, lr: float = 1e-2, seed: int = 0) -> tuple[dict, list]:
     # TODO: minibatch SGD training loop
+    H=[]
     for i in range(num_steps):
         seed=seed+i
-        index=torch.randint(low=seed,high=seed+batch_size,size=(batch_size,))
+        torch.manual_seed(seed)
+        index=torch.randint(low=0,high=len(dataset),size=(batch_size,))
         params,history=ddpm_train_step(params, dataset[index], schedule, lr, seed)
         H.append(history)
     return (params,H)
